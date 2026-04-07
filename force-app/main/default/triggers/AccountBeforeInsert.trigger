@@ -1,17 +1,14 @@
 trigger AccountBeforeInsert on Account (before insert) {
     if (Trigger.isBefore && Trigger.isInsert) {
         
-        // Create a filtered list
-        List<Account> filteredAccounts = new List<Account>();
+        // Modify the data in Trigger.new before passing it to the handler
         for (Account acc : Trigger.new) {
-            if (acc.Industry == 'Technology') {
-                filteredAccounts.add(acc);
+            if (String.isBlank(acc.Description)) {
+                acc.Description = 'Default description applied by Trigger';
             }
         }
         
-        // Only call the handler if there are matching records
-        if (!filteredAccounts.isEmpty()) {
-            DemoAccountTriggerHandler.handleBeforeInsert(filteredAccounts);
-        }
+        // The handler now receives Accounts with modified descriptions
+        DemoAccountTriggerHandler.handleBeforeInsert(Trigger.new);
     }
 }
